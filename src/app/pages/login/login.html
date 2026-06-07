@@ -1,0 +1,119 @@
+<div class="min-vh-100 d-flex align-items-center justify-content-center"
+     style="background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5 col-lg-4">
+
+        <!-- Card -->
+        <div class="card border-0 rounded-4 shadow"
+             style="background: rgba(255,255,255,0.05);
+                    backdrop-filter: blur(10px);
+                    border: 1px solid rgba(255,255,255,0.1) !important;">
+          <div class="card-body p-5">
+
+            <!-- Logo -->
+            <div class="text-center mb-4">
+              <i class="bi bi-camera-reels-fill text-danger"
+                 style="font-size: 2.8rem;"></i>
+              <h4 class="fw-bold text-white mt-2 mb-1">Movies Platform</h4>
+              <p class="text-secondary small mb-0">Sign in to your account</p>
+            </div>
+
+            <!-- Error Alert -->
+            <div class="alert alert-danger border-0 rounded-3 py-2 small"
+                 *ngIf="errorMessage">
+              <i class="bi bi-exclamation-circle-fill me-1"></i>
+              {{ errorMessage }}
+            </div>
+
+            <!-- Form -->
+            <form (ngSubmit)="onLogin()">
+
+              <!-- Username -->
+              <div class="mb-3">
+                <label class="form-label text-white-50 small fw-semibold">
+                  USERNAME
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text border-0"
+                        style="background: rgba(255,255,255,0.08);
+                               color: #aaa;">
+                    <i class="bi bi-person"></i>
+                  </span>
+                  <input type="text"
+                         class="form-control border-0 text-white"
+                         style="background: rgba(255,255,255,0.08);"
+                         placeholder="Enter username"
+                         [(ngModel)]="loginData.username"
+                         name="username"
+                         required />
+                </div>
+              </div>
+
+              <!-- Password -->
+              <div class="mb-4">
+                <label class="form-label text-white-50 small fw-semibold">
+                  PASSWORD
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text border-0"
+                        style="background: rgba(255,255,255,0.08);
+                               color: #aaa;">
+                    <i class="bi bi-lock"></i>
+                  </span>
+                  <input [type]="showPassword ? 'text' : 'password'"
+                         class="form-control border-0 text-white"
+                         style="background: rgba(255,255,255,0.08);"
+                         placeholder="Enter password"
+                         [(ngModel)]="loginData.password"
+                         name="password"
+                         required />
+                  <button class="btn border-0"
+                          style="background: rgba(255,255,255,0.08);
+                                 color: #aaa;"
+                          type="button"
+                          (click)="showPassword = !showPassword">
+                    <i class="bi"
+                       [ngClass]="showPassword ? 'bi-eye-slash' : 'bi-eye'">
+                    </i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Submit -->
+              <button type="submit"
+                      class="btn btn-danger w-100 py-2 fw-semibold rounded-3"
+                      [disabled]="isLoading">
+                <span *ngIf="isLoading"
+                      class="spinner-border spinner-border-sm me-2">
+                </span>
+                {{ isLoading ? 'Signing in...' : 'Sign In' }}
+              </button>
+
+            </form>
+
+            <!-- Divider -->
+            <div class="d-flex align-items-center my-4">
+              <hr class="flex-grow-1 border-secondary">
+              <span class="px-3 text-secondary small">or</span>
+              <hr class="flex-grow-1 border-secondary">
+            </div>
+
+            <!-- Signup Link -->
+            <div class="text-center">
+              <small class="text-secondary">
+                Don't have an account?
+                <a routerLink="/signup"
+                   class="text-danger fw-semibold text-decoration-none ms-1">
+                  Sign Up
+                </a>
+              </small>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

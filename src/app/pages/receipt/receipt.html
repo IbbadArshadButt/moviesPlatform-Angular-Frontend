@@ -1,0 +1,191 @@
+<div style="background:#0f0c29; min-height:100vh;">
+
+  <!-- Header -->
+  <div class="py-4 text-white"
+       style="background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+              border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h3 class="fw-bold mb-1">
+            <i class="bi bi-receipt text-danger me-2"></i>Order Receipt
+          </h3>
+          <p class="text-white-50 mb-0 small">
+            Your order has been placed successfully
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-light rounded-3"
+                  (click)="printReceipt()">
+            <i class="bi bi-printer me-1"></i>Print
+          </button>
+          <a routerLink="/movies"
+             class="btn btn-danger rounded-3">
+            <i class="bi bi-collection-play me-1"></i>Browse More
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-4">
+
+    <!-- Error -->
+    <div *ngIf="errorMessage"
+         class="alert alert-danger border-0 rounded-3 mb-4">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+
+    <!-- Skeleton -->
+    <div *ngIf="isLoading" class="row justify-content-center">
+      <div class="col-lg-7">
+        <div class="rounded-4 p-4"
+             style="background:#1a1635;">
+          <div *ngFor="let i of [1,2,3]"
+               class="rounded mb-3"
+               style="height:16px;
+                      background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                      background-size:200% 100%;
+                      animation:shimmer 1.5s infinite;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Receipt -->
+    <div *ngIf="!isLoading && receipt"
+         class="row justify-content-center">
+      <div class="col-lg-7">
+
+        <!-- Success Banner -->
+        <div class="rounded-4 p-4 mb-4 text-center"
+             style="background:rgba(25,135,84,0.15);
+                    border:1px solid rgba(25,135,84,0.3);">
+          <div class="rounded-circle d-inline-flex align-items-center
+                      justify-content-center mb-3"
+               style="width:70px; height:70px;
+                      background:rgba(25,135,84,0.2);">
+            <i class="bi bi-check-lg text-success"
+               style="font-size:2rem;"></i>
+          </div>
+          <h4 class="text-white fw-bold mb-1">Order Confirmed!</h4>
+          <p class="text-white-50 mb-0 small">
+            Thank you for your purchase
+          </p>
+        </div>
+
+        <!-- Receipt Card -->
+        <div class="rounded-4 overflow-hidden"
+             style="background:#1a1635;
+                    border:1px solid rgba(255,255,255,0.05);">
+
+          <!-- Receipt Header -->
+          <div class="p-4"
+               style="background:rgba(255,255,255,0.03);
+                      border-bottom:1px solid rgba(255,255,255,0.05);">
+            <div class="row g-3">
+              <div class="col-6">
+                <small class="text-white-50 d-block mb-1">Receipt Number</small>
+                <span class="text-danger fw-bold">
+                  {{ receipt.receiptNumber }}
+                </span>
+              </div>
+              <div class="col-6 text-end">
+                <small class="text-white-50 d-block mb-1">Order Date</small>
+                <span class="text-white fw-semibold">
+                  {{ receipt.orderDate | date:'MMM d, y, h:mm a' }}
+                </span>
+              </div>
+              <div class="col-6">
+                <small class="text-white-50 d-block mb-1">Order ID</small>
+                <span class="text-white fw-semibold">#{{ receipt.orderId }}</span>
+              </div>
+              <div class="col-6 text-end">
+                <small class="text-white-50 d-block mb-1">Payment Status</small>
+                <span class="badge rounded-pill"
+                      style="background:rgba(25,135,84,0.2);
+                             color:#198754;">
+                  <i class="bi bi-check-circle me-1"></i>
+                  {{ receipt.paymentStatus }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Items -->
+          <div class="p-4">
+            <h6 class="text-white-50 fw-semibold small mb-3">
+              ITEMS PURCHASED
+            </h6>
+
+            <div *ngFor="let item of receipt.items; let last = last"
+                 class="d-flex align-items-center gap-3 py-3"
+                 [style.border-bottom]="!last ? '1px solid rgba(255,255,255,0.05)' : 'none'">
+
+              <!-- Icon -->
+              <div class="rounded-3 d-flex align-items-center
+                          justify-content-center flex-shrink-0"
+                   style="width:50px; height:70px; background:#0f0c29;">
+                <i class="bi bi-film text-danger"></i>
+              </div>
+
+              <!-- Details -->
+              <div class="flex-grow-1">
+                <h6 class="text-white fw-semibold mb-1">
+                  {{ item.movieTitle }}
+                </h6>
+                <small class="text-white-50">
+                  ${{ item.unitPrice }} × {{ item.quantity }}
+                </small>
+              </div>
+
+              <!-- Subtotal -->
+              <div class="text-end flex-shrink-0">
+                <span class="text-white fw-bold">
+                  ${{ item.subTotal.toFixed(2) }}
+                </span>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Total -->
+          <div class="px-4 pb-4">
+            <div class="d-flex justify-content-between
+                        align-items-center p-3 rounded-3"
+                 style="background:rgba(220,53,69,0.1);
+                        border:1px solid rgba(220,53,69,0.2);">
+              <span class="text-white fw-bold fs-6">Total Paid</span>
+              <span class="text-danger fw-bold fs-4">
+                ${{ receipt.totalAmount.toFixed(2) }}
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-3 mt-4">
+          <a routerLink="/movies"
+             class="btn btn-danger flex-grow-1 py-3 rounded-3 fw-semibold">
+            <i class="bi bi-collection-play me-2"></i>Continue Shopping
+          </a>
+          <button class="btn btn-outline-light py-3 rounded-3 px-4"
+                  (click)="printReceipt()">
+            <i class="bi bi-printer me-1"></i>Print
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="text-center py-4 text-white-50 small mt-4"
+       style="border-top:1px solid rgba(255,255,255,0.08);">
+    <i class="bi bi-camera-reels-fill text-danger me-2"></i>
+    MoviesPlatform © 2026 — All rights reserved
+  </div>
+
+</div>

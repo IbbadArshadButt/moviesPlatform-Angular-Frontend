@@ -1,0 +1,267 @@
+<div style="background: #0f0c29; min-height: 100vh;">
+
+  <!-- Hero Section -->
+  <div class="py-5 text-center text-white"
+       style="background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+              border-bottom: 1px solid rgba(255,255,255,0.08);">
+    <div class="container py-4">
+      <i class="bi bi-camera-reels-fill text-danger"
+         style="font-size: 3rem;"></i>
+      <h1 class="display-5 fw-bold mt-3 mb-2">
+        Welcome to <span class="text-danger">Movies Platform</span>
+      </h1>
+      <p class="text-white-50 fs-5 mb-4">
+        Discover, explore and enjoy the best movies
+      </p>
+
+      <!-- Not logged in -->
+      <div *ngIf="!isLoggedIn"
+           class="d-flex gap-3 justify-content-center">
+        <a routerLink="/signup"
+           class="btn btn-danger px-5 py-2 rounded-3 fw-semibold">
+          Get Started
+        </a>
+        <a routerLink="/login"
+           class="btn btn-outline-light px-5 py-2 rounded-3 fw-semibold">
+          Sign In
+        </a>
+      </div>
+
+      <!-- Logged in -->
+      <div *ngIf="isLoggedIn">
+        <p class="text-white-50 mb-3 small">
+          Based on your watch history and purchases
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-5">
+
+    <!-- Error -->
+    <div *ngIf="errorMessage"
+         class="alert alert-danger rounded-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+
+    <!-- ── LOGGED IN ─────────────────────── -->
+    <div *ngIf="isLoggedIn">
+
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center gap-3">
+          <div class="rounded"
+               style="width:4px; height:28px; background:#dc3545;"></div>
+          <h4 class="text-white fw-bold mb-0">
+            <i class="bi bi-stars text-warning me-2"></i>
+            Suggested For You
+          </h4>
+        </div>
+      </div>
+
+      <!-- Skeleton -->
+      <div *ngIf="isLoading" class="row g-4">
+        <div class="col-6 col-md-4 col-lg-2"
+             *ngFor="let i of [1,2,3,4,5,6]">
+          <div class="rounded-4 overflow-hidden" style="background:#1a1635;">
+            <div style="height:260px;
+                        background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                        background-size:200% 100%;
+                        animation:shimmer 1.5s infinite;">
+            </div>
+            <div class="p-3">
+              <div class="rounded mb-2"
+                   style="height:12px; width:80%;
+                          background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                          background-size:200% 100%;
+                          animation:shimmer 1.5s infinite;">
+              </div>
+              <div class="rounded"
+                   style="height:10px; width:50%;
+                          background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                          background-size:200% 100%;
+                          animation:shimmer 1.5s infinite;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Suggested Movies -->
+      <div *ngIf="!isLoading">
+
+        <div class="row g-4" *ngIf="suggestedMovies.length > 0">
+          <div class="col-6 col-md-4 col-lg-2"
+               *ngFor="let movie of suggestedMovies">
+            <div class="rounded-4 overflow-hidden h-100"
+                 style="background:#1a1635; cursor:pointer;">
+              <div class="position-relative overflow-hidden">
+                <img [src]="getImageUrl(movie.posterPath)"
+                     [alt]="movie.title"
+                     class="w-100 d-block"
+                     style="height:260px; object-fit:cover; transition:transform 0.3s ease;"
+                     (error)="$any($event.target).src='assets/placeholder.jpg'"
+                     onmouseover="this.style.transform='scale(1.05)'"
+                     onmouseout="this.style.transform='scale(1)'" />
+                <span class="badge bg-warning text-dark position-absolute
+                             top-0 end-0 m-2 rounded-pill small">
+                  <i class="bi bi-star-fill me-1"></i>{{ movie.rating | number:'1.1-1' }}
+                </span>
+                <div class="position-absolute top-0 start-0 w-100 h-100
+                            d-flex align-items-center justify-content-center"
+                     style="background:rgba(0,0,0,0); transition:background 0.3s ease;"
+                     onmouseover="this.style.background='rgba(0,0,0,0.7)';this.querySelector('button').style.opacity='1'"
+                     onmouseout="this.style.background='rgba(0,0,0,0)';this.querySelector('button').style.opacity='0'">
+                  <button class="btn btn-danger rounded-3 fw-semibold"
+                          style="opacity:0; transition:opacity 0.3s ease;"
+                          (click)="addToCart(movie)">
+                    <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                  </button>
+                </div>
+              </div>
+              <div class="p-3">
+                <h6 class="text-white fw-semibold mb-1 text-truncate">{{ movie.title }}</h6>
+                <small class="text-white-50 d-block text-truncate">{{ movie.genres }}</small>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                  <span class="text-danger fw-bold small">${{ movie.price }}</span>
+                  <small class="text-white-50">
+                    <i class="bi bi-clock me-1"></i>{{ movie.duration }}min
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- No Suggestions -->
+        <div *ngIf="suggestedMovies.length === 0 && isInitialized"
+             class="text-center py-5">
+          <i class="bi bi-stars text-white-50" style="font-size:3rem;"></i>
+          <p class="text-white mt-3 fw-semibold">No suggestions yet</p>
+          <p class="text-white-50 small mb-4">
+            Browse and purchase movies to get personalized suggestions
+          </p>
+          <a routerLink="/movies" class="btn btn-danger px-5 rounded-3">
+            <i class="bi bi-collection-play me-2"></i>Browse Movies
+          </a>
+        </div>
+
+        <!-- Browse More -->
+        <div *ngIf="suggestedMovies.length > 0"
+             class="mt-5 p-4 rounded-4 text-center"
+             style="background:rgba(220,53,69,0.1); border:1px solid rgba(220,53,69,0.2);">
+          <h5 class="text-white fw-bold mb-2">Want to see more?</h5>
+          <p class="text-white-50 small mb-3">Explore our full catalog of movies</p>
+          <a routerLink="/movies" class="btn btn-danger px-5 rounded-3 fw-semibold">
+            <i class="bi bi-collection-play me-2"></i>Browse All Movies
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── NOT LOGGED IN ──────────────────── -->
+    <div *ngIf="!isLoggedIn">
+
+      <div class="d-flex align-items-center mb-4 gap-3">
+        <div class="rounded"
+             style="width:4px; height:28px; background:#dc3545;"></div>
+        <h4 class="text-white fw-bold mb-0">
+          <i class="bi bi-collection-fill text-danger me-2"></i>Browse Movies
+        </h4>
+      </div>
+
+      <div class="rounded-4 p-4 mb-4 d-flex align-items-center gap-3"
+           style="background:rgba(220,53,69,0.1); border-left:3px solid #dc3545;">
+        <i class="bi bi-lock-fill text-danger fs-3"></i>
+        <div>
+          <p class="text-white mb-1 fw-semibold">
+            Sign in to get personalized suggestions and add movies to cart
+          </p>
+          <small class="text-white-50">
+            <a routerLink="/login"
+               class="text-danger text-decoration-none fw-semibold">Login</a>
+            <span class="mx-1">or</span>
+            <a routerLink="/signup"
+               class="text-danger text-decoration-none fw-semibold">Sign up for free</a>
+          </small>
+        </div>
+      </div>
+
+      <!-- Skeleton -->
+      <div *ngIf="isLoading" class="row g-4">
+        <div class="col-6 col-md-4 col-lg-2"
+             *ngFor="let i of [1,2,3,4,5,6]">
+          <div class="rounded-4 overflow-hidden" style="background:#1a1635;">
+            <div style="height:260px;
+                        background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                        background-size:200% 100%;
+                        animation:shimmer 1.5s infinite;">
+            </div>
+            <div class="p-3">
+              <div class="rounded"
+                   style="height:12px; width:75%;
+                          background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                          background-size:200% 100%;
+                          animation:shimmer 1.5s infinite;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Movies -->
+      <div *ngIf="!isLoading" class="row g-4">
+        <div class="col-6 col-md-4 col-lg-2"
+             *ngFor="let movie of allMovies">
+          <div class="rounded-4 overflow-hidden h-100"
+               style="background:#1a1635; cursor:pointer;">
+            <div class="position-relative overflow-hidden">
+              <img [src]="getImageUrl(movie.posterPath)"
+                   [alt]="movie.title"
+                   class="w-100 d-block"
+                   style="height:260px; object-fit:cover; transition:transform 0.3s ease;"
+                   (error)="$any($event.target).src='assets/placeholder.jpg'"
+                   onmouseover="this.style.transform='scale(1.05)'"
+                   onmouseout="this.style.transform='scale(1)'" />
+              <span class="badge bg-danger position-absolute
+                           top-0 start-0 m-2 rounded-pill small">
+                ${{ movie.price }}
+              </span>
+              <div class="position-absolute top-0 start-0 w-100 h-100
+                          d-flex align-items-center justify-content-center"
+                   style="background:rgba(0,0,0,0); transition:background 0.3s ease;"
+                   onmouseover="this.style.background='rgba(0,0,0,0.7)';this.querySelector('a').style.opacity='1'"
+                   onmouseout="this.style.background='rgba(0,0,0,0)';this.querySelector('a').style.opacity='0'">
+                <a routerLink="/login"
+                   class="btn btn-danger rounded-3 fw-semibold"
+                   style="opacity:0; transition:opacity 0.3s ease;">
+                  <i class="bi bi-box-arrow-in-right me-1"></i>Login to Buy
+                </a>
+              </div>
+            </div>
+            <div class="p-3">
+              <h6 class="text-white fw-semibold mb-0 text-truncate">{{ movie.title }}</h6>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="allMovies.length === 0 && isInitialized"
+             class="text-center py-5">
+          <i class="bi bi-film text-white-50" style="font-size:3rem;"></i>
+          <p class="text-white-50 mt-3">No movies available</p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="text-center py-4 text-white-50 small"
+       style="border-top:1px solid rgba(255,255,255,0.08);">
+    <i class="bi bi-camera-reels-fill text-danger me-2"></i>
+    MoviesPlatform © 2026 — All rights reserved
+  </div>
+
+</div>

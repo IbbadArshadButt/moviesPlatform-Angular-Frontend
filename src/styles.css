@@ -1,1 +1,11 @@
-/* You can add global styles to this file, and also import other style files */
+/* styles.css */
+.active-link {
+  color: #dc3545 !important;
+  background: rgba(220, 53, 69, 0.1) !important;
+  font-weight: 600;
+}
+
+.dropdown-item:hover {
+  background: rgba(255,255,255,0.08) !important;
+  color: white !important;
+}/* You can add global styles to this file, and also import other style files */

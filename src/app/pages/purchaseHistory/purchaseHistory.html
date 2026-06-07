@@ -1,0 +1,215 @@
+<div style="background:#0f0c29; min-height:100vh;">
+
+  <!-- Header -->
+  <div class="py-4 text-white"
+       style="background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+              border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h3 class="fw-bold mb-1">
+            <i class="bi bi-clock-history text-danger me-2"></i>
+            Purchase History
+          </h3>
+          <p class="text-white-50 mb-0 small">
+            All your past orders in one place
+          </p>
+        </div>
+        <a routerLink="/movies"
+           class="btn btn-outline-light rounded-3">
+          <i class="bi bi-collection-play me-1"></i>Browse Movies
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-4">
+
+    <!-- Error -->
+    <div *ngIf="errorMessage"
+         class="alert alert-danger border-0 rounded-3 mb-4">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+
+    <!-- Skeleton -->
+    <div *ngIf="isLoading">
+      <div *ngFor="let i of [1,2,3]"
+           class="rounded-4 p-4 mb-3"
+           style="background:#1a1635;">
+        <div class="d-flex gap-3 align-items-center">
+          <div class="flex-grow-1">
+            <div class="rounded mb-2"
+                 style="height:14px; width:40%;
+                        background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                        background-size:200% 100%;
+                        animation:shimmer 1.5s infinite;">
+            </div>
+            <div class="rounded mb-2"
+                 style="height:12px; width:60%;
+                        background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                        background-size:200% 100%;
+                        animation:shimmer 1.5s infinite;">
+            </div>
+            <div class="rounded"
+                 style="height:12px; width:25%;
+                        background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                        background-size:200% 100%;
+                        animation:shimmer 1.5s infinite;">
+            </div>
+          </div>
+          <div class="rounded-3 flex-shrink-0"
+               style="width:90px; height:36px;
+                      background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                      background-size:200% 100%;
+                      animation:shimmer 1.5s infinite;">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!isLoading && isInitialized">
+
+      <!-- Has History -->
+      <div *ngIf="hasHistory">
+
+        <!-- Stats -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="rounded-4 p-3 text-center"
+                 style="background:#1a1635;
+                        border:1px solid rgba(255,255,255,0.05);">
+              <i class="bi bi-bag-check text-danger"
+                 style="font-size:1.4rem;"></i>
+              <h4 class="text-white fw-bold mb-0 mt-1">
+                {{ history.length }}
+              </h4>
+              <small class="text-white-50">Total Orders</small>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="rounded-4 p-3 text-center"
+                 style="background:#1a1635;
+                        border:1px solid rgba(255,255,255,0.05);">
+              <i class="bi bi-film text-warning"
+                 style="font-size:1.4rem;"></i>
+              <h4 class="text-white fw-bold mb-0 mt-1">
+                {{ getTotalMovies() }}
+              </h4>
+              <small class="text-white-50">Movies Purchased</small>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="rounded-4 p-3 text-center"
+                 style="background:#1a1635;
+                        border:1px solid rgba(255,255,255,0.05);">
+              <i class="bi bi-wallet2 text-success"
+                 style="font-size:1.4rem;"></i>
+              <h4 class="text-white fw-bold mb-0 mt-1">
+                ${{ getTotalSpent().toFixed(0) }}
+              </h4>
+              <small class="text-white-50">Total Spent</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orders List -->
+        <div *ngFor="let order of history"
+             class="rounded-4 p-4 mb-3"
+             style="background:#1a1635;
+                    border:1px solid rgba(255,255,255,0.05);">
+
+          <div class="d-flex align-items-start
+                      justify-content-between gap-3 flex-wrap">
+
+            <!-- Order Info -->
+            <div class="flex-grow-1">
+
+              <!-- Top Row -->
+              <div class="d-flex align-items-center gap-3 mb-2 flex-wrap">
+                <span class="text-danger fw-bold">
+                  {{ order.receiptNumber }}
+                </span>
+                <span class="badge rounded-pill"
+                      style="background:rgba(25,135,84,0.2);
+                             color:#198754;">
+                  <i class="bi bi-check-circle me-1"></i>
+                  {{ order.paymentStatus }}
+                </span>
+                <span class="text-white-50 small">
+                  <i class="bi bi-calendar3 me-1"></i>
+                  {{ order.date | date:'MMM d, y' }}
+                </span>
+              </div>
+
+              <!-- Movies -->
+              <p class="text-white mb-2"
+                 style="line-height:1.5;">
+                <i class="bi bi-film text-danger me-2"></i>
+                {{ order.movies }}
+              </p>
+
+              <!-- Bottom Row -->
+              <div class="d-flex align-items-center gap-3 flex-wrap">
+                <span class="badge rounded-pill"
+                      style="background:rgba(255,255,255,0.08);
+                             color:#aaa;">
+                  <i class="bi bi-collection me-1"></i>
+                  {{ order.totalItems }}
+                  {{ order.totalItems === 1 ? 'item' : 'items' }}
+                </span>
+                <span class="text-white-50 small">
+                  Order #{{ order.orderId }}
+                </span>
+              </div>
+
+            </div>
+
+            <!-- Amount + Action -->
+            <div class="text-end flex-shrink-0">
+              <div class="text-danger fw-bold fs-5 mb-2">
+                ${{ order.totalAmount.toFixed(2) }}
+              </div>
+              <button class="btn btn-sm btn-outline-light rounded-3"
+                      (click)="viewReceipt(order.orderId)">
+                <i class="bi bi-receipt me-1"></i>View Receipt
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- No History -->
+      <div *ngIf="!hasHistory"
+           class="text-center py-5">
+        <div class="rounded-circle d-inline-flex align-items-center
+                    justify-content-center mb-4"
+             style="width:100px; height:100px;
+                    background:rgba(220,53,69,0.1);">
+          <i class="bi bi-clock-history text-danger"
+             style="font-size:2.5rem;"></i>
+        </div>
+        <h4 class="text-white fw-bold">No purchase history yet</h4>
+        <p class="text-white-50 mb-4">
+          Your completed orders will appear here
+        </p>
+        <a routerLink="/movies"
+           class="btn btn-danger px-5 py-2 rounded-3 fw-semibold">
+          <i class="bi bi-collection-play me-2"></i>Browse Movies
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="text-center py-4 text-white-50 small mt-4"
+       style="border-top:1px solid rgba(255,255,255,0.08);">
+    <i class="bi bi-camera-reels-fill text-danger me-2"></i>
+    MoviesPlatform © 2026 — All rights reserved
+  </div>
+
+</div>

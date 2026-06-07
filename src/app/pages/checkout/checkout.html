@@ -1,0 +1,247 @@
+<div style="background:#0f0c29; min-height:100vh;">
+
+  <!-- Header -->
+  <div class="py-4 text-white"
+       style="background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+              border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h3 class="fw-bold mb-1">
+            <i class="bi bi-bag-check-fill text-danger me-2"></i>Checkout
+          </h3>
+          <p class="text-white-50 mb-0 small">
+            Review your order and confirm
+          </p>
+        </div>
+        <a routerLink="/cart"
+           class="btn btn-outline-light rounded-3">
+          <i class="bi bi-arrow-left me-1"></i>Back to Cart
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-4">
+
+    <!-- Error -->
+    <div *ngIf="errorMessage"
+         class="alert alert-danger border-0 rounded-3 mb-4">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+
+    <!-- Skeleton -->
+    <div *ngIf="isLoading" class="row g-4">
+      <div class="col-lg-8">
+        <div *ngFor="let i of [1,2]"
+             class="rounded-4 p-4 mb-3"
+             style="background:#1a1635;">
+          <div class="d-flex gap-3 align-items-center">
+            <div class="rounded-3 flex-shrink-0"
+                 style="width:60px; height:80px;
+                        background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                        background-size:200% 100%;
+                        animation:shimmer 1.5s infinite;">
+            </div>
+            <div class="flex-grow-1">
+              <div class="rounded mb-2"
+                   style="height:14px; width:50%;
+                          background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                          background-size:200% 100%;
+                          animation:shimmer 1.5s infinite;">
+              </div>
+              <div class="rounded"
+                   style="height:12px; width:25%;
+                          background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                          background-size:200% 100%;
+                          animation:shimmer 1.5s infinite;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div *ngIf="!isLoading && isInitialized">
+
+      <!-- Has Items -->
+      <div *ngIf="hasItems" class="row g-4">
+
+        <!-- Order Items -->
+        <div class="col-lg-8">
+          <h5 class="text-white fw-bold mb-3">
+            <i class="bi bi-collection-play me-2 text-danger"></i>
+            Order Items
+          </h5>
+
+          <div class="rounded-4 overflow-hidden"
+               style="background:#1a1635;
+                      border:1px solid rgba(255,255,255,0.05);">
+
+            <div *ngFor="let item of cart!.items; let last = last"
+                 class="p-4"
+                 [style.border-bottom]="!last ? '1px solid rgba(255,255,255,0.05)' : 'none'">
+              <div class="d-flex align-items-center gap-3">
+
+                <!-- Icon -->
+                <div class="rounded-3 d-flex align-items-center
+                            justify-content-center flex-shrink-0"
+                     style="width:65px; height:90px; background:#0f0c29;">
+                  <i class="bi bi-film text-danger"
+                     style="font-size:1.6rem;"></i>
+                </div>
+
+                <!-- Details -->
+                <div class="flex-grow-1">
+                  <h6 class="text-white fw-bold mb-2">
+                    {{ item.movieTitle }}
+                  </h6>
+                  <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <span class="badge rounded-pill"
+                          style="background:rgba(255,255,255,0.08); color:#ccc;">
+                      Qty: {{ item.quantity }}
+                    </span>
+                    <span class="text-white-50 small">
+                      ${{ item.unitPrice }} × {{ item.quantity }}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Subtotal -->
+                <div class="text-end flex-shrink-0">
+                  <span class="text-danger fw-bold fs-6">
+                    ${{ (item.unitPrice * item.quantity).toFixed(2) }}
+                  </span>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Payment Info -->
+          <div class="rounded-4 p-4 mt-3"
+               style="background:#1a1635;
+                      border:1px solid rgba(255,255,255,0.05);">
+            <h6 class="text-white fw-bold mb-3">
+              <i class="bi bi-shield-check text-danger me-2"></i>
+              Payment Information
+            </h6>
+            <div class="d-flex align-items-center gap-3 p-3 rounded-3"
+                 style="background:rgba(255,255,255,0.05);">
+              <i class="bi bi-credit-card text-danger"
+                 style="font-size:1.5rem;"></i>
+              <div>
+                <small class="text-white fw-semibold d-block">
+                  Demo Payment
+                </small>
+                <small class="text-white-50">
+                  This is a demo — no real payment required
+                </small>
+              </div>
+              <i class="bi bi-check-circle-fill text-success ms-auto"></i>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+          <div class="rounded-4 p-4 sticky-top"
+               style="background:#1a1635;
+                      border:1px solid rgba(255,255,255,0.05);
+                      top:80px;">
+
+            <h5 class="text-white fw-bold mb-1">
+              <i class="bi bi-receipt text-danger me-2"></i>
+              Order Summary
+            </h5>
+            <p class="text-white-50 small mb-4">
+              {{ cart!.items!.length }} item(s)
+            </p>
+
+            <!-- Item Breakdown -->
+            <div *ngFor="let item of cart!.items"
+                 class="d-flex justify-content-between
+                        align-items-start mb-3 pb-3"
+                 style="border-bottom:1px solid rgba(255,255,255,0.05);">
+              <div class="flex-grow-1 me-2">
+                <small class="text-white fw-semibold d-block text-truncate"
+                       style="max-width:150px;">
+                  {{ item.movieTitle }}
+                </small>
+                <small class="text-white-50">
+                  x{{ item.quantity }}
+                </small>
+              </div>
+              <small class="text-white fw-semibold flex-shrink-0">
+                ${{ (item.unitPrice * item.quantity).toFixed(2) }}
+              </small>
+            </div>
+
+            <hr style="border-color:rgba(255,255,255,0.1);">
+
+            <!-- Total -->
+            <div class="d-flex justify-content-between
+                        align-items-center p-3 rounded-3 mb-4"
+                 style="background:rgba(220,53,69,0.1);
+                        border:1px solid rgba(220,53,69,0.2);">
+              <span class="text-white fw-bold">Total Amount</span>
+              <span class="text-danger fw-bold fs-5">
+                ${{ calculateTotal().toFixed(2) }}
+              </span>
+            </div>
+
+            <!-- Place Order -->
+            <button class="btn btn-danger w-100 py-3 rounded-3 fw-bold mb-3"
+                    (click)="placeOrder()"
+                    [disabled]="isPlacingOrder">
+              <span *ngIf="isPlacingOrder"
+                    class="spinner-border spinner-border-sm me-2">
+              </span>
+              <i *ngIf="!isPlacingOrder"
+                 class="bi bi-bag-check me-2"></i>
+              {{ isPlacingOrder ? 'Placing Order...' : 'Place Order' }}
+            </button>
+
+            <a routerLink="/cart"
+               class="btn btn-outline-secondary w-100 rounded-3">
+              <i class="bi bi-arrow-left me-1"></i>Back to Cart
+            </a>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Empty Cart -->
+      <div *ngIf="!hasItems" class="text-center py-5">
+        <div class="rounded-circle d-inline-flex align-items-center
+                    justify-content-center mb-4"
+             style="width:100px; height:100px;
+                    background:rgba(220,53,69,0.1);">
+          <i class="bi bi-cart-x text-danger"
+             style="font-size:2.5rem;"></i>
+        </div>
+        <h4 class="text-white fw-bold">Your cart is empty</h4>
+        <p class="text-white-50 mb-4">
+          Add some movies before checking out
+        </p>
+        <a routerLink="/movies"
+           class="btn btn-danger px-5 py-2 rounded-3 fw-semibold">
+          <i class="bi bi-collection-play me-2"></i>Browse Movies
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="text-center py-4 text-white-50 small mt-4"
+       style="border-top:1px solid rgba(255,255,255,0.08);">
+    <i class="bi bi-camera-reels-fill text-danger me-2"></i>
+    MoviesPlatform © 2026 — All rights reserved
+  </div>
+
+</div>

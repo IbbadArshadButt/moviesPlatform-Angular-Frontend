@@ -1,0 +1,444 @@
+<div style="background:#0f0c29; min-height:100vh;">
+
+  <!-- Header -->
+  <div class="py-4 text-white"
+       style="background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+              border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+        <div>
+          <h3 class="fw-bold mb-1">
+            <i class="bi bi-shield-fill text-danger me-2"></i>Admin Panel
+          </h3>
+          <p class="text-white-50 mb-0 small">
+            Manage movies - You add, edit or delete movies here. Please be cautious when deleting movies, as this action is irreversible.
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          <a routerLink="/"
+             class="btn btn-outline-light rounded-3">
+            <i class="bi bi-house me-1"></i>User Home
+          </a>
+          <button class="btn btn-danger rounded-3 fw-semibold"
+                  (click)="openAddModal()">
+            <i class="bi bi-plus-lg me-1"></i>Add Movie
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-4">
+
+    <!-- Success -->
+    <div *ngIf="successMessage"
+         class="alert border-0 rounded-3 d-flex align-items-center mb-4"
+         style="background:rgba(25,135,84,0.15);
+                border-left:3px solid #198754 !important;">
+      <i class="bi bi-check-circle-fill text-success me-2"></i>
+      <span class="text-white">{{ successMessage }}</span>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="errorMessage"
+         class="alert alert-danger border-0 rounded-3 mb-4">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="rounded-4 p-3 text-center"
+             style="background:#1a1635;
+                    border:1px solid rgba(255,255,255,0.05);">
+          <i class="bi bi-film text-danger" style="font-size:1.5rem;"></i>
+          <h4 class="text-white fw-bold mb-0 mt-1">{{ allMovies.length }}</h4>
+          <small class="text-white-50">Total Movies</small>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="rounded-4 p-3 text-center"
+             style="background:#1a1635;
+                    border:1px solid rgba(255,255,255,0.05);">
+          <i class="bi bi-tags text-warning" style="font-size:1.5rem;"></i>
+          <h4 class="text-white fw-bold mb-0 mt-1">{{ genres.length }}</h4>
+          <small class="text-white-50">Genres</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="rounded-4 p-4 mb-4"
+         style="background:rgba(255,255,255,0.05);
+                border:1px solid rgba(255,255,255,0.08);">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-8">
+          <label class="form-label text-white-50 small fw-semibold">
+            SEARCH MOVIES
+          </label>
+          <div class="input-group">
+            <span class="input-group-text border-0"
+                  style="background:rgba(255,255,255,0.08); color:#aaa;">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="text"
+                   class="form-control border-0 text-white"
+                   style="background:rgba(255,255,255,0.08);"
+                   placeholder="Search by title, genre or description..."
+                   [(ngModel)]="searchTerm"
+                   (ngModelChange)="onSearch()" />
+          </div>
+        </div>
+        <div class="col-md-4 d-flex align-items-center">
+          <small class="text-white-50" *ngIf="isInitialized">
+            Showing
+            <span class="text-danger fw-semibold">{{ filteredMovies.length }}</span>
+            of {{ allMovies.length }} movies
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skeleton -->
+    <div *ngIf="isLoading" class="row g-3">
+      <div class="col-12" *ngFor="let i of [1,2,3,4,5]">
+        <div class="rounded-4 p-3" style="background:#1a1635;">
+          <div class="d-flex gap-3 align-items-center">
+            <div class="rounded-3 flex-shrink-0"
+                 style="width:60px; height:80px;
+                        background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                        background-size:200% 100%;
+                        animation:shimmer 1.5s infinite;">
+            </div>
+            <div class="flex-grow-1">
+              <div class="rounded mb-2"
+                   style="height:14px; width:40%;
+                          background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                          background-size:200% 100%;
+                          animation:shimmer 1.5s infinite;">
+              </div>
+              <div class="rounded"
+                   style="height:12px; width:25%;
+                          background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                          background-size:200% 100%;
+                          animation:shimmer 1.5s infinite;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Movies Table -->
+    <div *ngIf="!isLoading && isInitialized"
+         class="rounded-4 overflow-hidden"
+         style="background:#1a1635;
+                border:1px solid rgba(255,255,255,0.05);">
+
+      <!-- Table Header -->
+      <div class="px-3 py-3"
+           style="background:rgba(255,255,255,0.03);
+                  border-bottom:1px solid rgba(255,255,255,0.05);">
+        <div class="d-flex align-items-center text-white-50 small fw-semibold gap-0">
+          <div style="width:70px; flex-shrink:0;">POSTER</div>
+          <div style="flex:2;">TITLE</div>
+          <div style="width:100px; flex-shrink:0;">GENRE</div>
+          <div style="width:70px; flex-shrink:0;">PRICE</div>
+          <div style="width:80px; flex-shrink:0;">RATING</div>
+          <div style="width:120px; flex-shrink:0;">RELEASE DATE</div>
+          <div style="width:90px; flex-shrink:0;">DURATION</div>
+          <div style="width:160px; flex-shrink:0; text-align:right;">ACTIONS</div>
+        </div>
+      </div>
+
+      <!-- Movie Rows -->
+      <div *ngFor="let movie of filteredMovies; let last = last"
+           class="px-3 py-3"
+           [style.border-bottom]="!last ? '1px solid rgba(255,255,255,0.05)' : 'none'">
+        <div class="d-flex align-items-center gap-0">
+
+          <!-- Poster -->
+          <div style="width:70px; flex-shrink:0;">
+            <img [src]="getImageUrl(movie.posterPath)"
+                 [alt]="movie.title"
+                 class="rounded-2"
+                 style="width:50px; height:70px; object-fit:cover;"
+                 (error)="$any($event.target).src='assets/placeholder.jpg'" />
+          </div>
+
+          <!-- Title + Description -->
+          <div style="flex:2; min-width:0;">
+            <h6 class="text-white fw-semibold mb-1 text-truncate"
+                style="max-width:200px;">
+              {{ movie.title }}
+            </h6>
+            <small class="text-white-50 d-block text-truncate"
+                   style="max-width:180px;">
+              {{ movie.description }}
+            </small>
+          </div>
+
+          <!-- Genre -->
+          <div style="width:100px; flex-shrink:0;">
+            <span class="badge rounded-pill small"
+                  style="background:rgba(220,53,69,0.2);
+                         color:#dc3545; font-size:0.7rem;
+                         white-space:normal; max-width:90px;">
+              {{ movie.genre || 'N/A' }}
+            </span>
+          </div>
+
+          <!-- Price -->
+          <div style="width:70px; flex-shrink:0;">
+            <span class="text-danger fw-bold small">${{ movie.price }}</span>
+          </div>
+
+          <!-- Rating -->
+          <div style="width:80px; flex-shrink:0;">
+            <span class="text-warning small">
+              <i class="bi bi-star-fill me-1"></i>{{ movie.rating || 'N/A' }}
+            </span>
+          </div>
+
+          <!-- Release Date -->
+          <div style="width:120px; flex-shrink:0;">
+            <small class="text-white-50">
+              {{ movie.releaseDate ? (movie.releaseDate | date:'MMM d, y') : 'N/A' }}
+            </small>
+          </div>
+
+          <!-- Duration -->
+          <div style="width:90px; flex-shrink:0;">
+            <small class="text-white-50">
+              <i class="bi bi-clock me-1"></i>
+              {{ movie.duration ? movie.duration + 'min' : 'N/A' }}
+            </small>
+          </div>
+
+          <!-- Actions -->
+          <div style="width:160px; flex-shrink:0;"
+               class="d-flex justify-content-end gap-2">
+            <button class="btn btn-sm btn-outline-warning rounded-3"
+                    (click)="openEditModal(movie)">
+              <i class="bi bi-pencil me-1"></i>Edit
+            </button>
+            <button class="btn btn-sm btn-outline-danger rounded-3"
+                    (click)="deleteMovie(movie.movieID)"
+                    [disabled]="deletingId === movie.movieID">
+              <span *ngIf="deletingId === movie.movieID"
+                    class="spinner-border spinner-border-sm">
+              </span>
+              <i *ngIf="deletingId !== movie.movieID"
+                 class="bi bi-trash me-1"></i>
+              Delete
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Empty -->
+      <div *ngIf="filteredMovies.length === 0"
+           class="text-center py-5">
+        <i class="bi bi-search text-white-50" style="font-size:2.5rem;"></i>
+        <p class="text-white mt-3">No movies found</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Add/Edit Movie Modal -->
+  <div *ngIf="showModal"
+       class="position-fixed top-0 start-0 w-100 h-100 d-flex
+              align-items-start justify-content-center"
+       style="background:rgba(0,0,0,0.85); z-index:1050;
+              overflow-y:auto; padding:20px 0;">
+    <div class="rounded-4 p-4 w-100"
+         style="background:#1a1635; max-width:600px;
+                border:1px solid rgba(255,255,255,0.1);
+                margin:auto;">
+
+      <!-- Modal Header -->
+      <div class="d-flex align-items-center justify-content-between mb-4">
+        <h5 class="text-white fw-bold mb-0">
+          <i class="bi bi-film text-danger me-2"></i>
+          {{ isEditMode ? 'Edit Movie' : 'Add New Movie' }}
+        </h5>
+        <button class="btn btn-sm btn-outline-secondary rounded-3"
+                (click)="closeModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <!-- Form -->
+      <div class="row g-3">
+
+        <div class="col-12">
+          <label class="form-label text-white-50 small fw-semibold">
+            TITLE <span class="text-danger">*</span>
+          </label>
+          <input type="text"
+                 class="form-control border-0 text-white rounded-3"
+                 style="background:rgba(255,255,255,0.08);"
+                 placeholder="Movie title"
+                 [(ngModel)]="movieForm.title" />
+        </div>
+
+        <div class="col-12">
+          <label class="form-label text-white-50 small fw-semibold">
+            DESCRIPTION
+          </label>
+          <textarea class="form-control border-0 text-white rounded-3"
+                    style="background:rgba(255,255,255,0.08);"
+                    rows="3"
+                    placeholder="Movie description"
+                    [(ngModel)]="movieForm.description">
+          </textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label text-white-50 small fw-semibold">
+            PRICE <span class="text-danger">*</span>
+          </label>
+          <div class="input-group">
+            <span class="input-group-text border-0"
+                  style="background:rgba(255,255,255,0.08); color:#aaa;">$</span>
+            <input type="number"
+                   class="form-control border-0 text-white"
+                   style="background:rgba(255,255,255,0.08);"
+                   placeholder="0.00"
+                   [(ngModel)]="movieForm.price" />
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label text-white-50 small fw-semibold">
+            DURATION (minutes)
+          </label>
+          <input type="number"
+                 class="form-control border-0 text-white rounded-3"
+                 style="background:rgba(255,255,255,0.08);"
+                 placeholder="120"
+                 [(ngModel)]="movieForm.duration" />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label text-white-50 small fw-semibold">
+            RATING (0-10)
+          </label>
+          <input type="number"
+                 class="form-control border-0 text-white rounded-3"
+                 style="background:rgba(255,255,255,0.08);"
+                 placeholder="8.5" min="0" max="10" step="0.1"
+                 [(ngModel)]="movieForm.rating" />
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label text-white-50 small fw-semibold">
+            RELEASE DATE
+          </label>
+          <input type="date"
+                 class="form-control border-0 text-white rounded-3"
+                 style="background:rgba(255,255,255,0.08); color-scheme:dark;"
+                 [(ngModel)]="movieForm.releaseDate" />
+        </div>
+
+        <!-- Replace POSTER PATH section in modal -->
+        <div class="col-12">
+          <label class="form-label text-white-50 small fw-semibold">
+            POSTER IMAGE
+          </label>
+
+          <!-- Current poster preview -->
+          <div *ngIf="movieForm.posterPath || posterPreview"
+              class="mb-3 d-flex align-items-center gap-3">
+            <img [src]="posterPreview || getImageUrl(movieForm.posterPath)"
+                class="rounded-3"
+                style="width:60px; height:85px; object-fit:cover;"
+                (error)="$any($event.target).src='assets/placeholder.jpg'" />
+            <div>
+              <small class="text-white-50 d-block text-truncate"
+                    style="max-width:200px;">
+                {{ movieForm.posterPath || 'New image selected' }}
+              </small>
+              <button type="button"
+                      class="btn btn-sm btn-outline-danger rounded-3 mt-1"
+                      (click)="movieForm.posterPath = null; posterPreview = null">
+                <i class="bi bi-trash me-1"></i>Remove
+              </button>
+            </div>
+          </div>
+
+          <!-- File picker -->
+          <div class="input-group">
+            <label class="btn border-0 rounded-3 fw-semibold w-100 text-start"
+                  style="background:rgba(255,255,255,0.08); color:#ccc; cursor:pointer;">
+              <i class="bi bi-upload me-2 text-danger"></i>
+              <span *ngIf="!uploadingPoster">
+                {{ movieForm.posterPath ? 'Change Poster Image' : 'Choose Poster Image' }}
+              </span>
+              <span *ngIf="uploadingPoster">
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Uploading...
+              </span>
+              <input type="file"
+                    accept="image/*"
+                    style="display:none;"
+                    (change)="onPosterFileSelected($event)"
+                    [disabled]="uploadingPoster" />
+            </label>
+          </div>
+          <small class="text-white-50 mt-1 d-block">
+            Supports JPG, PNG, WEBP
+          </small>
+        </div>
+
+        <!-- Genres section in modal — use genreId not genreName -->
+      <div class="col-12">
+        <label class="form-label text-white-50 small fw-semibold">
+          GENRES
+        </label>
+        <div class="d-flex flex-wrap gap-2">
+          <button *ngFor="let genre of genreList"
+                  type="button"
+                  class="btn btn-sm rounded-pill"
+                  [class.btn-danger]="isGenreSelected(genre.genreId)"
+                  [class.btn-outline-secondary]="!isGenreSelected(genre.genreId)"
+                  (click)="toggleGenre(genre.genreId)">
+            {{ genre.genreName }}
+          </button>
+        </div>
+        <small class="text-white-50 mt-1 d-block">
+          Click to select multiple genres
+        </small>
+      </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="d-flex gap-3 justify-content-end mt-4">
+        <button class="btn btn-outline-secondary rounded-3 px-4"
+                (click)="closeModal()">
+          Cancel
+        </button>
+        <button class="btn btn-danger rounded-3 px-4 fw-semibold"
+                (click)="saveMovie()"
+                [disabled]="isSaving">
+          <span *ngIf="isSaving"
+                class="spinner-border spinner-border-sm me-2">
+          </span>
+          {{ isSaving ? 'Saving...' : (isEditMode ? 'Update Movie' : 'Add Movie') }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="text-center py-4 text-white-50 small mt-4"
+       style="border-top:1px solid rgba(255,255,255,0.08);">
+    <i class="bi bi-camera-reels-fill text-danger me-2"></i>
+    MoviesPlatform © 2026 — All rights reserved
+  </div>
+
+</div>

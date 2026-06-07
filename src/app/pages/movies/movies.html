@@ -1,0 +1,242 @@
+<div style="background:#0f0c29; min-height:100vh;">
+
+  <!-- Page Header -->
+  <div class="py-4 text-white"
+       style="background:linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+              border-bottom:1px solid rgba(255,255,255,0.08);">
+    <div class="container">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h3 class="fw-bold mb-1">
+            <i class="bi bi-collection-play text-danger me-2"></i>
+            Movies
+          </h3>
+          <p class="text-white-50 mb-0 small">
+            Browse our full catalog of movies
+          </p>
+        </div>
+        <a routerLink="/cart"
+           class="btn btn-outline-danger rounded-3">
+          <i class="bi bi-cart me-1"></i>View Cart
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-4">
+
+    <!-- Success Toast -->
+    <div *ngIf="successMessage"
+         class="alert border-0 rounded-3 d-flex align-items-center"
+         style="background:rgba(25,135,84,0.15);
+                border-left:3px solid #198754 !important;">
+      <i class="bi bi-check-circle-fill text-success me-2"></i>
+      <span class="text-white">{{ successMessage }}</span>
+    </div>
+
+    <!-- Error Toast -->
+    <div *ngIf="errorMessage"
+         class="alert alert-danger border-0 rounded-3">
+      <i class="bi bi-exclamation-circle me-2"></i>{{ errorMessage }}
+    </div>
+
+    <!-- Search and Filter Bar -->
+    <div class="rounded-4 p-4 mb-4"
+         style="background:rgba(255,255,255,0.05);
+                border:1px solid rgba(255,255,255,0.08);">
+      <div class="row g-3 align-items-end">
+
+        <!-- Search Input -->
+        <div class="col-md-6">
+          <label class="form-label text-white-50 small fw-semibold">
+            SEARCH MOVIES
+          </label>
+          <div class="input-group">
+            <span class="input-group-text border-0"
+                  style="background:rgba(255,255,255,0.08); color:#aaa;">
+              <i class="bi bi-search"></i>
+            </span>
+            <input type="text"
+                   class="form-control border-0 text-white"
+                   style="background:rgba(255,255,255,0.08);"
+                   placeholder="Search by title, genre or description..."
+                   [(ngModel)]="searchTerm"
+                   (ngModelChange)="onSearch()" />
+            <button *ngIf="searchTerm"
+                    class="btn border-0"
+                    style="background:rgba(255,255,255,0.08); color:#aaa;"
+                    (click)="clearFilters()">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Genre Filter -->
+        <div class="col-md-4">
+          <label class="form-label text-white-50 small fw-semibold">
+            FILTER BY GENRE
+          </label>
+          <select class="form-select border-0 text-white"
+                  style="background:rgba(255,255,255,0.08);"
+                  [(ngModel)]="selectedGenre"
+                  (ngModelChange)="onGenreChange()">
+            <option value="" style="background:#1a1635;">All Genres</option>
+            <option *ngFor="let genre of genres"
+                    [value]="genre"
+                    style="background:#1a1635;">
+              {{ genre }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Clear Button -->
+        <div class="col-md-2">
+          <button class="btn btn-outline-secondary w-100 rounded-3"
+                  (click)="clearFilters()">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Results Count -->
+      <div class="mt-3" *ngIf="isInitialized">
+        <small class="text-white-50">
+          Showing <span class="text-danger fw-semibold">
+            {{ filteredMovies.length }}
+          </span> of {{ allMovies.length }} movies
+        </small>
+      </div>
+    </div>
+
+    <!-- Skeleton Loading -->
+    <div *ngIf="isLoading" class="row g-4">
+      <div class="col-6 col-md-4 col-lg-3"
+           *ngFor="let i of [1,2,3,4,5,6,7,8]">
+        <div class="rounded-4 overflow-hidden" style="background:#1a1635;">
+          <div style="height:300px;
+                      background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                      background-size:200% 100%;
+                      animation:shimmer 1.5s infinite;">
+          </div>
+          <div class="p-3">
+            <div class="rounded mb-2"
+                 style="height:14px; width:80%;
+                        background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                        background-size:200% 100%;
+                        animation:shimmer 1.5s infinite;">
+            </div>
+            <div class="rounded"
+                 style="height:12px; width:50%;
+                        background-image:linear-gradient(90deg,#1a1635 25%,#2a2450 50%,#1a1635 75%);
+                        background-size:200% 100%;
+                        animation:shimmer 1.5s infinite;">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Movies Grid -->
+    <div *ngIf="!isLoading" class="row g-4">
+      <div class="col-6 col-md-4 col-lg-3"
+           *ngFor="let movie of filteredMovies">
+
+        <div class="rounded-4 overflow-hidden h-100 d-flex flex-column"
+             style="background:#1a1635; cursor:pointer;
+                    border:1px solid rgba(255,255,255,0.05);">
+
+          <!-- Poster -->
+          <div class="position-relative overflow-hidden">
+            <img [src]="getImageUrl(movie.posterPath)"
+                 [alt]="movie.title"
+                 class="w-100 d-block"
+                 style="height:300px; object-fit:cover;
+                        transition:transform 0.3s ease;"
+                 (error)="$any($event.target).src='assets/placeholder.jpg'"
+                 onmouseover="this.style.transform='scale(1.05)'"
+                 onmouseout="this.style.transform='scale(1)'" />
+
+            <!-- Price Badge -->
+            <span class="badge bg-danger position-absolute
+                         top-0 start-0 m-2 rounded-pill">
+              ${{ movie.price }}
+            </span>
+
+            <!-- Rating Badge -->
+            <span class="badge bg-warning text-dark position-absolute
+                         top-0 end-0 m-2 rounded-pill small"
+                  *ngIf="movie.rating">
+              <i class="bi bi-star-fill me-1"></i>{{ movie.rating }}
+            </span>
+          </div>
+
+          <!-- Info -->
+          <div class="p-3 d-flex flex-column flex-grow-1">
+            <h6 class="text-white fw-semibold mb-1 text-truncate">
+              {{ movie.title }}
+            </h6>
+
+            <!-- Genre -->
+            <small class="text-white-50 d-block mb-1 text-truncate"
+                   *ngIf="movie.genre">
+              <i class="bi bi-tag me-1"></i>{{ movie.genre }}
+            </small>
+
+            <!-- Description -->
+            <small class="text-white-50 d-block mb-2"
+                   style="display:-webkit-box;
+                          -webkit-box-orient:vertical;
+                          overflow:hidden;"
+                   *ngIf="movie.description">
+              {{ movie.description }}
+            </small>
+
+            <!-- Duration -->
+            <small class="text-white-50 mb-3" *ngIf="movie.duration">
+              <i class="bi bi-clock me-1"></i>{{ movie.duration }} min
+            </small>
+
+            <!-- Add to Cart Button -->
+            <div class="mt-auto">
+              <button class="btn btn-danger w-100 rounded-3 fw-semibold"
+                      (click)="addToCart(movie)"
+                      [disabled]="addingToCart[movie.movieID]">
+                <span *ngIf="addingToCart[movie.movieID]"
+                      class="spinner-border spinner-border-sm me-2">
+                </span>
+                <i *ngIf="!addingToCart[movie.movieID]"
+                   class="bi bi-cart-plus me-1"></i>
+                {{ addingToCart[movie.movieID] ? 'Adding...' : 'Add to Cart' }}
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- No Results -->
+      <div *ngIf="filteredMovies.length === 0 && isInitialized"
+           class="text-center py-5 col-12">
+        <i class="bi bi-search text-white-50" style="font-size:3rem;"></i>
+        <p class="text-white mt-3 fw-semibold">No movies found</p>
+        <p class="text-white-50 small mb-4">
+          Try a different search term or genre
+        </p>
+        <button class="btn btn-outline-danger rounded-3"
+                (click)="clearFilters()">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Clear Filters
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="text-center py-4 text-white-50 small mt-4"
+       style="border-top:1px solid rgba(255,255,255,0.08);">
+    <i class="bi bi-camera-reels-fill text-danger me-2"></i>
+    MoviesPlatform © 2026 — All rights reserved
+  </div>
+
+</div>
