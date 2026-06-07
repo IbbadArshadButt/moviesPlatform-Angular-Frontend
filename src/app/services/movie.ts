@@ -10,7 +10,7 @@ import { environment } from '../../environments/environment';
 })
 export class MovieService {
   private apiUrl = environment.apiUrl;
-  private baseUrl = environment.baseUrl;
+  private baseUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
