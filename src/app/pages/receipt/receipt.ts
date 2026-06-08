@@ -8,7 +8,7 @@ import { Receipt } from '../../models/order.model';
 @Component({
   selector: 'app-receipt',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './receipt.html',
   styleUrl: './receipt.css'
 })

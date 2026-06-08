@@ -10,7 +10,7 @@ import { environment } from '../../environments/environment';
 })
 export class MovieService {
   private apiUrl = environment.apiUrl;
-  private baseUrl = environment.apiUrl;
+  private baseUrl = environment.baseUrl;
 
   constructor(private http: HttpClient) {}
 
@@ -66,10 +66,18 @@ deleteMovie(id: number): Observable<any> {
 }
 
 getImageUrl(posterPath: string | null): string {
-  if (!posterPath) {
-    return 'https://localhost:7039/images/posters/placeholder.jpg';
+  if (!posterPath || posterPath.trim() === '') {
+    return 'assets/placeholder.jpg';   // ← use relative path not localhost
   }
 
-  return `${this.baseUrl}/${posterPath.replace('~/', '')}`;
+  if (posterPath.startsWith('http')) {
+    return posterPath;
+  }
+
+  const cleanPath = posterPath
+    .replace('~/', '')
+    .replace(/^\//, '');
+
+  return `${environment.baseUrl}/${cleanPath}`;  // ← use environment not this.baseUrl
 }
 }
