@@ -75,6 +75,7 @@
 
               <button type="submit"
                       class="btn btn-danger w-100 py-2 fw-semibold rounded-3 d-flex align-items-center justify-content-center"
+                      (click)="login()"
                       [disabled]="isLoading">
                 <span *ngIf="isLoading"
                       class="spinner-border spinner-border-sm me-2" 

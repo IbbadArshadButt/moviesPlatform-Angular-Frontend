@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef  } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -22,7 +22,7 @@ export class LoginComponent {
   isLoading = false;
   showPassword = false;
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(private authService: AuthService, private router: Router, private cdr: ChangeDetectorRef) {}
 
   onLogin() {
     if (!this.loginData.username || !this.loginData.password) {
@@ -41,6 +41,7 @@ export class LoginComponent {
         localStorage.setItem('userID', response.userID?.toString() ?? '');
 
         this.isLoading = false;
+        this.cdr.detectChanges();        // ← force UI update
 
         // Structured redirection based on identity role mapping
         if (response.roleName === 'Admin') {
