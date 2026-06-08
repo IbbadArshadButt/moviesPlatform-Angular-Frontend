@@ -4,14 +4,12 @@
     <div class="row justify-content-center">
       <div class="col-md-5 col-lg-4">
 
-        <!-- Card -->
         <div class="card border-0 rounded-4 shadow"
              style="background: rgba(255,255,255,0.05);
                     backdrop-filter: blur(10px);
                     border: 1px solid rgba(255,255,255,0.1) !important;">
           <div class="card-body p-5">
 
-            <!-- Logo -->
             <div class="text-center mb-4">
               <i class="bi bi-camera-reels-fill text-danger"
                  style="font-size: 2.8rem;"></i>
@@ -19,25 +17,23 @@
               <p class="text-secondary small mb-0">Sign in to your account</p>
             </div>
 
-            <!-- Error Alert -->
-            <div class="alert alert-danger border-0 rounded-3 py-2 small"
-                 *ngIf="errorMessage">
-              <i class="bi bi-exclamation-circle-fill me-1"></i>
-              {{ errorMessage }}
+            <div class="alert alert-danger border-0 rounded-3 py-2 px-3 small d-flex align-items-center animate fade-in"
+                 *ngIf="errorMessage"
+                 role="alert"
+                 style="background: rgba(220, 53, 69, 0.2); color: #f8d7da; border: 1px solid rgba(220, 53, 69, 0.3);">
+              <i class="bi bi-exclamation-circle-fill me-2 fs-6"></i>
+              <div>{{ errorMessage }}</div>
             </div>
 
-            <!-- Form -->
             <form (ngSubmit)="onLogin()">
 
-              <!-- Username -->
               <div class="mb-3">
                 <label class="form-label text-white-50 small fw-semibold">
                   USERNAME
                 </label>
                 <div class="input-group">
                   <span class="input-group-text border-0"
-                        style="background: rgba(255,255,255,0.08);
-                               color: #aaa;">
+                        style="background: rgba(255,255,255,0.08); color: #aaa;">
                     <i class="bi bi-person"></i>
                   </span>
                   <input type="text"
@@ -50,15 +46,13 @@
                 </div>
               </div>
 
-              <!-- Password -->
               <div class="mb-4">
                 <label class="form-label text-white-50 small fw-semibold">
                   PASSWORD
                 </label>
                 <div class="input-group">
                   <span class="input-group-text border-0"
-                        style="background: rgba(255,255,255,0.08);
-                               color: #aaa;">
+                        style="background: rgba(255,255,255,0.08); color: #aaa;">
                     <i class="bi bi-lock"></i>
                   </span>
                   <input [type]="showPassword ? 'text' : 'password'"
@@ -69,8 +63,7 @@
                          name="password"
                          required />
                   <button class="btn border-0"
-                          style="background: rgba(255,255,255,0.08);
-                                 color: #aaa;"
+                          style="background: rgba(255,255,255,0.08); color: #aaa;"
                           type="button"
                           (click)="showPassword = !showPassword">
                     <i class="bi"
@@ -80,26 +73,25 @@
                 </div>
               </div>
 
-              <!-- Submit -->
               <button type="submit"
-                      class="btn btn-danger w-100 py-2 fw-semibold rounded-3"
+                      class="btn btn-danger w-100 py-2 fw-semibold rounded-3 d-flex align-items-center justify-content-center"
                       [disabled]="isLoading">
                 <span *ngIf="isLoading"
-                      class="spinner-border spinner-border-sm me-2">
+                      class="spinner-border spinner-border-sm me-2" 
+                      role="status" 
+                      aria-hidden="true">
                 </span>
-                {{ isLoading ? 'Signing in...' : 'Sign In' }}
+                <span>{{ isLoading ? 'Signing in...' : 'Sign In' }}</span>
               </button>
 
             </form>
 
-            <!-- Divider -->
             <div class="d-flex align-items-center my-4">
-              <hr class="flex-grow-1 border-secondary">
+              <hr class="flex-grow-1 border-secondary opacity-25">
               <span class="px-3 text-secondary small">or</span>
-              <hr class="flex-grow-1 border-secondary">
+              <hr class="flex-grow-1 border-secondary opacity-25">
             </div>
 
-            <!-- Signup Link -->
             <div class="text-center">
               <small class="text-secondary">
                 Don't have an account?
