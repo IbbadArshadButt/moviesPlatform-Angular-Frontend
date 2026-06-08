@@ -1,8 +1,13 @@
-// src/environments/environment.ts
+// src/environments/environment.ts (development)
+// export const environment = {
+//   production: false,
+//   apiUrl: 'https://localhost:7039/api',
+//   baseUrl: 'https://localhost:7039'
+// };
+
+// src/environments/environment.prod.ts (production) ← fix this
 export const environment = {
-// production: false,
-// apiUrl: 'https://localhost:7039/api', // ← update your port here
- // baseUrl: 'https://localhost:7039'
-production: true,
-apiUrl: 'https://movies-api-ibbad.azurewebsites.net' // Use your actual live Azure API URL here
+  production: true,
+  apiUrl: 'https://movies-api-ibbad.azurewebsites.net/api',  // ← your Azure API URL
+  baseUrl: 'https://movies-api-ibbad.azurewebsites.net'
 };
